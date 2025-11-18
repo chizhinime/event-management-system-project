@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Events Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">UEMS</div>
+                <p class="login-subtitle">University Events Management System</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" class="form-control" required>
+                        <option value="">Select Role</option>
+                        <option value="admin">Administrator</option>
+                        <option value="staff">Staff</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="app-container hidden">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">UEMS</div>
+            </div>
+            <div class="sidebar-nav">
+                <div class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="events">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Events</span>
+                </div>
+                <div class="nav-item" data-page="calendar">
+                    <i class="fas fa-calendar"></i>
+                    <span>Calendar</span>
+                </div>
+                <div class="nav-item" data-page="create-event">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Create Event</span>
+                </div>
+                <div class="nav-item admin-only" data-page="approvals">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Approvals</span>
+                </div>
+                <div class="nav-item" data-page="participants">
+                    <i class="fas fa-users"></i>
+                    <span>Participants</span>
+                </div>
+                <div class="nav-item" data-page="resources">
+                    <i class="fas fa-tools"></i>
+                    <span>Resources</span>
+                </div>
+                <div class="nav-item" data-page="feedback">
+                    <i class="fas fa-comment-alt"></i>
+                    <span>Feedback</span>
+                </div>
+                <div class="nav-item" data-page="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </div>
+                <div class="nav-item admin-only" data-page="users">
+                    <i class="fas fa-user-cog"></i>
+                    <span>User Management</span>
+                </div>
+                <div class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="header-left">
+                    <div class="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </div>
+                    <div class="page-title">Dashboard</div>
+                </div>
+                <div class="header-right">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count">3</span>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-avatar" id="user-avatar">JD</div>
+                        <div class="user-details">
+                            <div class="user-name" id="current-user">John Doe</div>
+                            <div class="user-role" id="current-role">Administrator</div>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="btn btn-outline btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <!-- Notification Panel -->
+            <div class="notification-panel">
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+                    <button class="btn btn-outline btn-sm" id="close-notifications">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="notifications-list">
+                    <!-- Notifications will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content">
+                <!-- Dashboard Page -->
+                <div id="dashboard" class="page active">
+                    <div class="page-header">
+                        <h1 class="page-title">Dashboard</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="refresh-dashboard">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon events">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="total-events">0</div>
+                                <div class="stat-label">Total Events</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon approvals">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="pending-approvals-count">0</div>
+                                <div class="stat-label">Pending Approvals</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon registered">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="registered-events-count">0</div>
+                                <div class="stat-label">Registered Events</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon feedback">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="feedback-pending">0</div>
+                                <div class="stat-label">Feedback Pending</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-sections">
+                        <div>
+                            <div class="card mb-20">
+                                <div class="card-header">
+                                    <h2 class="card-title">Upcoming Events</h2>
+                                    <a href="#" class="btn btn-outline btn-sm" data-page="events">View All</a>
+                                </div>
+                                <div class="event-list" id="upcoming-events-list">
+                                    <!-- Events will be populated by JavaScript -->
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Event Analytics</h2>
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="eventsChart" height="250"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="card mb-20">
+                                <div class="card-header">
+                                    <h2 class="card-title">Quick Actions</h2>
+                                </div>
+                                <div class="quick-actions">
+                                    <button class="btn btn-outline" style="width: 100%; margin-bottom: 10px;" data-page="create-event">
+                                        <i class="fas fa-plus"></i> Create Event
+                                    </button>
+                                    <button class="btn btn-outline" style="width: 100%; margin-bottom: 10px;" data-page="calendar">
+                                        <i class="fas fa-calendar"></i> View Calendar
+                                    </button>
+                                    <button class="btn btn-outline" style="width: 100%; margin-bottom: 10px;" data-page="resources">
+                                        <i class="fas fa-tools"></i> Manage Resources
+                                    </button>
+                                    <button class="btn btn-outline" style="width: 100%; margin-bottom: 10px;" data-page="reports">
+                                        <i class="fas fa-chart-bar"></i> Generate Report
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Recent Activity</h2>
+                                </div>
+                                <div id="recent-activity">
+                                    <!-- Activity will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-dashboard" class="hidden">
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">Pending Approvals</h2>
+                                <a href="#" class="btn btn-outline btn-sm" data-page="approvals">View All</a>
+                            </div>
+                            <div class="event-list" id="pending-approvals-list">
+                                <!-- Pending events will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Events Page -->
+                <div id="events" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">All Events</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" data-page="create-event">
+                                <i class="fas fa-plus"></i> Create Event
+                            </button>
+                            <button class="btn btn-outline" id="export-events">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="search-filter-bar">
+                        <div class="search-box">
+                            <input type="text" class="form-control" id="event-search" placeholder="Search events...">
+                        </div>
+                        <select class="form-control filter-select" id="category-filter">
+                            <option value="">All Categories</option>
+                            <option value="academic">Academic</option>
+                            <option value="cultural">Cultural</option>
+                            <option value="sports">Sports</option>
+                            <option value="workshop">Workshop</option>
+                            <option value="seminar">Seminar</option>
+                        </select>
+                        <select class="form-control filter-select" id="status-filter">
+                            <option value="">All Status</option>
+                            <option value="approved">Approved</option>
+                            <option value="pending">Pending</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div id="events-list">
+                        <!-- Events will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Calendar Page -->
+                <div id="calendar" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Event Calendar</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" data-page="create-event">
+                                <i class="fas fa-plus"></i> Create Event
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calendar-container">
+                        <div class="calendar-header">
+                            <div class="calendar-nav">
+                                <button class="btn btn-outline btn-sm" id="prev-month">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <h2 id="current-month" class="calendar-title">Month Year</h2>
+                                <button class="btn btn-outline btn-sm" id="next-month">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <button class="btn btn-outline btn-sm" id="today-btn">
+                                Today
+                            </button>
+                        </div>
+                        <div class="calendar-grid" id="calendar-grid">
+                            <!-- Calendar will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Event Page -->
+                <div id="create-event" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Create New Event</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-outline" data-page="events">
+                                <i class="fas fa-arrow-left"></i> Back to Events
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-container">
+                        <form id="event-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="event-title">Event Title</label>
+                                    <input type="text" id="event-title" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="event-date">Event Date</label>
+                                    <input type="date" id="event-date" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="event-start-time">Start Time</label>
+                                    <input type="time" id="event-start-time" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="event-end-time">End Time</label>
+                                    <input type="time" id="event-end-time" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="event-venue">Venue</label>
+                                    <select id="event-venue" class="form-control" required>
+                                        <option value="">Select Venue</option>
+                                        <option value="Main Auditorium">Main Auditorium</option>
+                                        <option value="Science Building Hall">Science Building Hall</option>
+                                        <option value="Business Hall Room 101">Business Hall Room 101</option>
+                                        <option value="Sports Complex">Sports Complex</option>
+                                        <option value="Library Conference Room">Library Conference Room</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="event-capacity">Capacity</label>
+                                    <input type="number" id="event-capacity" class="form-control" min="1">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="event-description">Description</label>
+                                <textarea id="event-description" class="form-control" required></textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="event-category">Category</label>
+                                    <select id="event-category" class="form-control" required>
+                                        <option value="">Select Category</option>
+                                        <option value="academic">Academic</option>
+                                        <option value="cultural">Cultural</option>
+                                        <option value="sports">Sports</option>
+                                        <option value="workshop">Workshop</option>
+                                        <option value="seminar">Seminar</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="event-department">Department</label>
+                                    <select id="event-department" class="form-control" required>
+                                        <option value="">Select Department</option>
+                                        <option value="computer-science">Computer Science</option>
+                                        <option value="engineering">Engineering</option>
+                                        <option value="business">Business</option>
+                                        <option value="arts">Arts</option>
+                                        <option value="science">Science</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="event-image">Event Image (URL)</label>
+                                <input type="url" id="event-image" class="form-control" placeholder="https://example.com/image.jpg">
+                            </div>
+                            <div class="form-group">
+                                <label for="event-resources">Required Resources</label>
+                                <select id="event-resources" class="form-control" multiple>
+                                    <option value="projector">Projector</option>
+                                    <option value="microphone">Microphone</option>
+                                    <option value="speakers">Speakers</option>
+                                    <option value="whiteboard">Whiteboard</option>
+                                    <option value="chairs">Extra Chairs</option>
+                                    <option value="tables">Tables</option>
+                                </select>
+                                <small class="text-muted">Hold Ctrl to select multiple resources</small>
+                            </div>
+                            <button type="submit" class="btn btn-success" style="width: 100%;">
+                                <i class="fas fa-paper-plane"></i> Submit for Approval
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Approvals Page (Admin only) -->
+                <div id="approvals" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Event Approvals</h1>
+                    </div>
+                    <div class="table-container">
+                        <table id="approvals-table">
+                            <thead>
+                                <tr>
+                                    <th>Event Title</th>
+                                    <th>Date</th>
+                                    <th>Venue</th>
+                                    <th>Organizer</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approvals-table-body">
+                                <!-- Approval rows will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Participants Page -->
+                <div id="participants" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Event Participants</h1>
+                    </div>
+                    <div class="tabs">
+                        <div class="tab active" data-tab="participants-list">Participants List</div>
+                        <div class="tab" data-tab="attendance">Attendance Tracking</div>
+                        <div class="tab" data-tab="certificates">Certificates</div>
+                    </div>
+                    <div class="tab-content active" id="participants-list">
+                        <div class="search-filter-bar">
+                            <div class="search-box">
+                                <input type="text" class="form-control" id="participant-search" placeholder="Search participants...">
+                            </div>
+                            <select class="form-control filter-select" id="event-select">
+                                <option value="">All Events</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table id="participants-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Department</th>
+                                        <th>Event</th>
+                                        <th>Registration Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="participants-table-body">
+                                    <!-- Participants will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="attendance">
+                        <div class="card">
+                            <h3 class="card-title mb-20">Event Attendance</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="attendance-event">Select Event</label>
+                                    <select id="attendance-event" class="form-control">
+                                        <option value="">Select Event</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="attendance-method">Attendance Method</label>
+                                    <select id="attendance-method" class="form-control">
+                                        <option value="qr">QR Code</option>
+                                        <option value="manual">Manual Entry</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="qr-section" class="hidden">
+                                <div class="text-center">
+                                    <div id="qr-code" style="width: 200px; height: 200px; margin: 0 auto; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                                        QR Code Display
+                                    </div>
+                                    <p class="mt-20">Scan this QR code to mark attendance</p>
+                                </div>
+                            </div>
+                            <div id="manual-attendance" class="hidden">
+                                <div class="form-group">
+                                    <label for="participant-id">Participant ID/Email</label>
+                                    <input type="text" id="participant-id" class="form-control" placeholder="Enter participant ID or email">
+                                </div>
+                                <button class="btn btn-primary">Mark Attendance</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="certificates">
+                        <div class="card">
+                            <h3 class="card-title mb-20">Certificate Generation</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="certificate-event">Select Event</label>
+                                    <select id="certificate-event" class="form-control">
+                                        <option value="">Select Event</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="certificate-template">Certificate Template</label>
+                                    <select id="certificate-template" class="form-control">
+                                        <option value="default">Default Template</option>
+                                        <option value="academic">Academic Template</option>
+                                        <option value="workshop">Workshop Template</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary">Generate Certificates</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resources Page -->
+                <div id="resources" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Resource Management</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="add-resource">
+                                <i class="fas fa-plus"></i> Add Resource
+                            </button>
+                        </div>
+                    </div>
+                    <div class="resources-grid" id="resources-grid">
+                        <!-- Resources will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Feedback Page -->
+                <div id="feedback" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Event Feedback</h1>
+                    </div>
+                    <div class="tabs">
+                        <div class="tab active" data-tab="give-feedback">Give Feedback</div>
+                        <div class="tab" data-tab="view-feedback">View Feedback</div>
+                        <div class="tab admin-only" data-tab="feedback-analytics">Analytics</div>
+                    </div>
+                    <div class="tab-content active" id="give-feedback">
+                        <div id="feedback-container">
+                            <!-- Feedback forms will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="tab-content" id="view-feedback">
+                        <div class="card">
+                            <h3 class="card-title mb-20">Feedback Results</h3>
+                            <div class="form-group">
+                                <label for="feedback-event-select">Select Event</label>
+                                <select id="feedback-event-select" class="form-control">
+                                    <option value="">Select Event</option>
+                                </select>
+                            </div>
+                            <div id="feedback-results">
+                                <!-- Feedback results will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="feedback-analytics">
+                        <div class="card">
+                            <h3 class="card-title mb-20">Feedback Analytics</h3>
+                            <div class="chart-container">
+                                <canvas id="feedbackChart" height="250"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="reports" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">Reports & Analytics</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="generate-report">
+                                <i class="fas fa-download"></i> Generate Report
+                            </button>
+                        </div>
+                    </div>
+                    <div class="tabs">
+                        <div class="tab active" data-tab="event-reports">Event Reports</div>
+                        <div class="tab" data-tab="attendance-reports">Attendance Reports</div>
+                        <div class="tab" data-tab="financial-reports">Financial Reports</div>
+                    </div>
+                    <div class="tab-content active" id="event-reports">
+                        <div class="card">
+                            <h3 class="card-title mb-20">Event Statistics</h3>
+                            <div class="chart-container">
+                                <canvas id="eventStatsChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="attendance-reports">
+                        <div class="card">
+                            <h3 class="card-title mb-20">Attendance Trends</h3>
+                            <div class="chart-container">
+                                <canvas id="attendanceChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="financial-reports">
+                        <div class="card">
+                            <h3 class="card-title mb-20">Financial Overview</h3>
+                            <div class="chart-container">
+                                <canvas id="financialChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management Page (Admin only) -->
+                <div id="users" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">User Management</h1>
+                        <div class="page-actions">
+                            <button class="btn btn-primary" id="add-user">
+                                <i class="fas fa-plus"></i> Add User
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="users-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Last Login</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <!-- Users will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div id="settings" class="page">
+                    <div class="page-header">
+                        <h1 class="page-title">System Settings</h1>
+                    </div>
+                    <div class="tabs">
+                        <div class="tab active" data-tab="general-settings">General</div>
+                        <div class="tab" data-tab="notification-settings">Notifications</div>
+                        <div class="tab admin-only" data-tab="system-settings">System</div>
+                    </div>
+                    <div class="tab-content active" id="general-settings">
+                        <div class="form-container">
+                            <div class="form-group">
+                                <label for="user-name">Full Name</label>
+                                <input type="text" id="user-name" class="form-control" value="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-email">Email</label>
+                                <input type="email" id="user-email" class="form-control" value="john.doe@university.edu">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-department">Department</label>
+                                <select id="user-department" class="form-control">
+                                    <option value="computer-science">Computer Science</option>
+                                    <option value="engineering">Engineering</option>
+                                    <option value="business">Business</option>
+                                    <option value="arts">Arts</option>
+                                    <option value="science">Science</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="notification-settings">
+                        <div class="form-container">
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" checked> Email notifications for event approvals
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" checked> Email reminders for registered events
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox"> SMS notifications for urgent updates
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" checked> Notifications for new events in my department
+                                </label>
+                            </div>
+                            <button class="btn btn-primary">Save Preferences</button>
+                        </div>
+                    </div>
+                    <div class="tab-content" id="system-settings">
+                        <div class="form-container">
+                            <div class="form-group">
+                                <label for="system-name">System Name</label>
+                                <input type="text" id="system-name" class="form-control" value="University Events Management System">
+                            </div>
+                            <div class="form-group">
+                                <label for="auto-approval">Auto-approval for events</label>
+                                <select id="auto-approval" class="form-control">
+                                    <option value="disabled">Disabled</option>
+                                    <option value="staff">For Staff Events</option>
+                                    <option value="all">For All Events</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="max-event-capacity">Maximum Event Capacity</label>
+                                <input type="number" id="max-event-capacity" class="form-control" value="500">
+                            </div>
+                            <div class="form-group">
+                                <label for="event-reminder-days">Event Reminder (Days Before)</label>
+                                <input type="number" id="event-reminder-days" class="form-control" value="2" min="1" max="7">
+                            </div>
+                            <button class="btn btn-primary">Save System Settings</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Resource Modal -->
+    <div class="modal" id="resource-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Resource</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="resource-form">
+                <div class="form-group">
+                    <label for="resource-name">Resource Name</label>
+                    <input type="text" id="resource-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="resource-type">Resource Type</label>
+                    <select id="resource-type" class="form-control" required>
+                        <option value="">Select Type</option>
+                        <option value="equipment">Equipment</option>
+                        <option value="venue">Venue</option>
+                        <option value="furniture">Furniture</option>
+                        <option value="technology">Technology</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="resource-quantity">Quantity</label>
+                    <input type="number" id="resource-quantity" class="form-control" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="resource-description">Description</label>
+                    <textarea id="resource-description" class="form-control"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Add Resource</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div class="modal" id="user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New User</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="user-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new-user-name">Full Name</label>
+                        <input type="text" id="new-user-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-user-email">Email</label>
+                        <input type="email" id="new-user-email" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new-user-role">Role</label>
+                        <select id="new-user-role" class="form-control" required>
+                            <option value="">Select Role</option>
+                            <option value="admin">Administrator</option>
+                            <option value="staff">Staff</option>
+                            <option value="student">Student</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-user-department">Department</label>
+                        <select id="new-user-department" class="form-control" required>
+                            <option value="">Select Department</option>
+                            <option value="computer-science">Computer Science</option>
+                            <option value="engineering">Engineering</option>
+                            <option value="business">Business</option>
+                            <option value="arts">Arts</option>
+                            <option value="science">Science</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="new-user-password">Password</label>
+                    <input type="password" id="new-user-password" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-success">Add User</button>
+            </form>
+        </div>
+    </div>
+
+
+        <script src="./script.js"></script>
+</body>
+</html>
